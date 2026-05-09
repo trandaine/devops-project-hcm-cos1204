@@ -1,6 +1,7 @@
 -- Database initialization script for PostgreSQL
 -- This script runs automatically when the container starts
 
+
 CREATE TABLE IF NOT EXISTS todos (
   id SERIAL PRIMARY KEY,
   title VARCHAR(255) NOT NULL,

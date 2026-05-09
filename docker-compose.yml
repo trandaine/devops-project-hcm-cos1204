@@ -37,23 +37,57 @@
 #      retries: 5
 # ===========================================
 
-version: '3.8'
+
 
 services:
   # STUDENT TODO: Define frontend service
   frontend:
-    build: ./frontend
-    # TODO: Add ports, depends_on
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: devops-frontend-cos1204
+    ports:
+      - 3010:3000
+    depends_on:
+      - backend
+
 
   # STUDENT TODO: Define backend service
   backend:
-    build: ./backend
-    # TODO: Add ports, environment, depends_on, healthcheck
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: devops-backend-cos1204
+    ports:
+      - 8089:8080
+    environment:
+      - DB_USER=admin
+      - DB_PASSWORD=12345678
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=my-postgre-db
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   # STUDENT TODO: Define postgres service
   postgres:
     image: postgres:15-alpine
-    # TODO: Add environment, ports, volumes, healthcheck
+    container_name: devops-database-cos1204
+    environment:
+      POSTGRES_DB: my-postgre-db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 12345678
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/database.sql:/docker-entrypoint-initdb.d/database.sql
+    ports:
+      - 5438:5432
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 # STUDENT TODO: Define named volumes
 volumes:
