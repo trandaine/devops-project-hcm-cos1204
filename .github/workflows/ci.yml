@@ -92,3 +92,37 @@ jobs:
           context: ./frontend
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/devops-frontend-cos1203:latest
+    
+    
+
+  # ---------------------------------------------------------
+  # JOB 3: DEPLOY TO VPS
+  # ---------------------------------------------------------
+  deploy:
+    name: Deploy to Production
+    needs: build-and-push # Ensures we only deploy IF the build was successful
+    runs-on: ubuntu-latest
+    
+    # Only deploy when pushing to the main branch
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+
+      # 2. SSH into the VPS and run Docker commands
+      - name: Execute Deployment Commands via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /var/wwwrootdev1/devops-project-hcm-cos1204
+            
+            sudo git pull origin main
+
+            sudo docker-compose pull
+
+            sudo docker-compose up -d
